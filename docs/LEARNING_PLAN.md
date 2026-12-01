@@ -70,8 +70,9 @@
 
 ### 阶段产出
 
-- src/metrics.py
-- src/indicators.py
+- [phase1_research_backtest/src/quantlab/indicators.py](../phase1_research_backtest/src/quantlab/indicators.py)
+- [phase1_research_backtest/src/quantlab/metrics.py](../phase1_research_backtest/src/quantlab/metrics.py)
+- [phase1_research_backtest/WEEK_03_SUMMARY.md](../phase1_research_backtest/WEEK_03_SUMMARY.md)
 
 ## 第 4–5 周：手写回测引擎
 

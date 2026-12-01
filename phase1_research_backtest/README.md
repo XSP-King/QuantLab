@@ -9,6 +9,7 @@ This project implements the first two weeks of the QuantLab learning plan:
 - Export summary/comparison CSV files and a price/return chart.
 
 Chinese study notes: [WEEK_01_02_SUMMARY.md](WEEK_01_02_SUMMARY.md).
+Week 3 indicators and performance metrics: [WEEK_03_SUMMARY.md](WEEK_03_SUMMARY.md).
 
 The provided course data is under `课程资料/DeltaTrader-master/deltatrader/data/price`.
 The command detects that folder automatically when QuantLab is located next to
@@ -42,6 +43,19 @@ the results under `outputs/`:
 $env:PYTHONPATH = "src"
 python -m quantlab.analysis
 ```
+
+Week 3 technical-indicator and moving-average simulation demo:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m quantlab.week3_demo
+```
+
+This writes `outputs/week3_indicator_backtest.csv` and
+`outputs/week3_metrics.csv`. It uses a long-only 20/50-day SMA crossover,
+executes at the next available close, and defaults to illustrative 0.1% costs
+per side. Override the windows, costs, or symbol with CLI options; these
+assumptions are for learning and are not a live-trading model.
 
 To select 3–5 stocks and a date range:
 
