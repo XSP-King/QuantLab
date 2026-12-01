@@ -14,6 +14,8 @@ QuantLab 是一个以学习和研究为目的的量化交易平台项目。
 
 第一阶段：建立数据、指标、策略、回测、绩效和参数验证能力。
 
+第一阶段第 1–2 周练习项目：[phase1_research_backtest](phase1_research_backtest/README.md)
+
 ## 项目原则
 
 - 回测必须可复现

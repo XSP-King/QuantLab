@@ -47,9 +47,9 @@
 
 ### 阶段产出
 
-- src/data_loader.py
-- src/indicators.py
-- notebooks/01_data_analysis.ipynb
+- [phase1_research_backtest/src/quantlab/data_loader.py](../phase1_research_backtest/src/quantlab/data_loader.py)
+- [phase1_research_backtest/src/quantlab/analysis.py](../phase1_research_backtest/src/quantlab/analysis.py)
+- [phase1_research_backtest/README.md](../phase1_research_backtest/README.md)（运行步骤和练习题）
 
 ## 第 3 周：交易指标与绩效指标
 

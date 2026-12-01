@@ -1,0 +1,101 @@
+# Phase 1 — Research and Backtesting
+
+This project implements the first two weeks of the QuantLab learning plan:
+
+- Load and validate daily OHLCV stock data.
+- Sort dates, set a `DatetimeIndex`, and filter an inclusive date range.
+- Calculate daily and cumulative close-to-close returns.
+- Compare multiple stocks on aligned trading dates.
+- Export summary/comparison CSV files and a price/return chart.
+
+Chinese study notes: [WEEK_01_02_SUMMARY.md](WEEK_01_02_SUMMARY.md).
+
+The provided course data is under `课程资料/DeltaTrader-master/deltatrader/data/price`.
+The command detects that folder automatically when QuantLab is located next to
+the `课程资料` directory. Otherwise, pass `--data-dir` explicitly.
+
+## Setup
+
+Run these commands from this directory:
+
+```powershell
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
+```
+
+Dependencies are listed in `requirements.txt`. The virtual environment is
+created without installing packages; run the install command yourself when
+ready. To make the local `quantlab` package importable without installing the
+project, set:
+
+```powershell
+$env:PYTHONPATH = "src"
+```
+
+## Run the exercise
+
+From this directory, the default command analyzes three sample stocks and saves
+the results under `outputs/`:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m quantlab.analysis
+```
+
+To select 3–5 stocks and a date range:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m quantlab.analysis `
+  --symbols 000001.XSHE 000002.XSHE 000004.XSHE `
+  --start-date 2020-01-01 `
+  --end-date 2021-12-31 `
+  --output-dir outputs
+```
+
+If the course data is elsewhere:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m quantlab.analysis `
+  --data-dir "C:\path\to\deltatrader\data\price" `
+  --symbols 000001.XSHE 000002.XSHE 000004.XSHE
+```
+
+Outputs:
+
+- `outputs/stock_summary.csv`: per-symbol date range, price extremes, daily
+  return extremes, and total return.
+- `outputs/stock_comparison.csv`: date-aligned closing prices, daily returns,
+  and cumulative returns.
+- `outputs/price_and_returns.png`: closing-price and cumulative-return charts.
+
+## Learning exercises
+
+1. Open `src/quantlab/data_loader.py`. Explain how the CSV columns become
+   numeric data and why the rows are sorted by date.
+2. Load one stock and inspect `head()`, `tail()`, `info()`, and `describe()`.
+3. Check how many rows are removed by choosing a shorter date range.
+4. Explain why the first daily return is empty, while cumulative return starts
+   at zero.
+5. Compare three, then five symbols. Find the strongest and weakest total
+   returns from `stock_summary.csv`.
+6. Look at dates missing from one symbol in `stock_comparison.csv`. Explain why
+   an outer date alignment is useful.
+7. Change the chart labels or add a volume plot, then rerun the analysis.
+8. Deliberately create a duplicate date or invalid OHLC value in a temporary
+   CSV. Confirm that the loader reports the problem instead of hiding it.
+
+Daily return is computed from closing prices as `close[t] / close[t-1] - 1`.
+Cumulative return is measured from the first close in the selected range. Return
+values are fractions (`0.1` means `10%`). This is descriptive only; it does not
+include fees, slippage, dividends, or execution timing and is not a strategy
+backtest.
+
+## Tests
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m unittest discover -s tests -v
+```
