@@ -79,7 +79,7 @@
 ### 回测规则
 
 - 初始资金：100,000 元
-- 收盘价后第二日再执行交易
+- 收盘后产生信号，下一交易日开盘尝试执行
 - 固定数量或固定仓位比例
 - 模拟手续费、印花税和滑点
 - 涨跌停、停牌和资金不足时禁止成交
@@ -97,10 +97,10 @@
 
 ### 阶段产出
 
-- src/strategy.py
-- src/backtest.py
-- src/report.py
-- tests/test_backtest.py
+- [phase1_research_backtest/src/quantlab/backtest.py](../phase1_research_backtest/src/quantlab/backtest.py)
+- [phase1_research_backtest/src/quantlab/week4_5_demo.py](../phase1_research_backtest/src/quantlab/week4_5_demo.py)
+- [phase1_research_backtest/tests/test_backtest.py](../phase1_research_backtest/tests/test_backtest.py)
+- [phase1_research_backtest/WEEK_04_05_SUMMARY.md](../phase1_research_backtest/WEEK_04_05_SUMMARY.md)
 
 ## 第 6 周：实现基础策略
 

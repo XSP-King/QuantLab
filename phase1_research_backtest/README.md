@@ -10,6 +10,7 @@ This project implements the first two weeks of the QuantLab learning plan:
 
 Chinese study notes: [WEEK_01_02_SUMMARY.md](WEEK_01_02_SUMMARY.md).
 Week 3 indicators and performance metrics: [WEEK_03_SUMMARY.md](WEEK_03_SUMMARY.md).
+Week 4–5 cash-account backtesting engine: [WEEK_04_05_SUMMARY.md](WEEK_04_05_SUMMARY.md).
 
 The provided course data is under `课程资料/DeltaTrader-master/deltatrader/data/price`.
 The command detects that folder automatically when QuantLab is located next to
@@ -56,6 +57,18 @@ This writes `outputs/week3_indicator_backtest.csv` and
 executes at the next available close, and defaults to illustrative 0.1% costs
 per side. Override the windows, costs, or symbol with CLI options; these
 assumptions are for learning and are not a live-trading model.
+
+Week 4–5 cash-account backtest with next-session-open execution:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m quantlab.week4_5_demo
+```
+
+It writes daily account ledger, order attempts, completed trades, and metrics
+to `outputs/week4_5_*.csv`. See
+[WEEK_04_05_SUMMARY.md](WEEK_04_05_SUMMARY.md) for sizing, cost assumptions,
+execution rules, limitations, and CLI examples.
 
 To select 3–5 stocks and a date range:
 
