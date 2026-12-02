@@ -5,12 +5,15 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "quantlab-phase1"
 version = "0.1.0"
-description = "QuantLab Phase 1 stock price data analysis exercises"
+description = "QuantLab Phase 1 research, strategy backtesting, and validation exercises"
 requires-python = ">=3.10"
 dependencies = [
     "pandas>=2.2",
     "matplotlib>=3.9",
 ]
+
+[project.scripts]
+quantlab = "quantlab.cli:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]

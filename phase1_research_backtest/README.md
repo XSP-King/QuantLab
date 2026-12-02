@@ -11,6 +11,8 @@ This project implements the first two weeks of the QuantLab learning plan:
 Chinese study notes: [WEEK_01_02_SUMMARY.md](WEEK_01_02_SUMMARY.md).
 Week 3 indicators and performance metrics: [WEEK_03_SUMMARY.md](WEEK_03_SUMMARY.md).
 Week 4–5 cash-account backtesting engine: [WEEK_04_05_SUMMARY.md](WEEK_04_05_SUMMARY.md).
+Week 6 baseline strategy comparison: [WEEK_06_SUMMARY.md](WEEK_06_SUMMARY.md).
+Week 7 parameter selection and out-of-sample validation: [WEEK_07_SUMMARY.md](WEEK_07_SUMMARY.md).
 
 The provided course data is under `课程资料/DeltaTrader-master/deltatrader/data/price`.
 The command detects that folder automatically when QuantLab is located next to
@@ -27,12 +29,60 @@ python -m pip install -r requirements.txt
 ```
 
 Dependencies are listed in `requirements.txt`. The virtual environment is
-created without installing packages; run the install command yourself when
-ready. To make the local `quantlab` package importable without installing the
-project, set:
+created without installing packages; run the install commands yourself when
+ready. Install the project in editable mode to make its `quantlab` command
+available:
+
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install -e . --no-deps
+```
+
+You can also run `python main.py ...` from this directory without installing the
+project. During development, individual modules remain available through
+`PYTHONPATH=src`.
+
+## Unified project command
+
+The Week 8 entry point routes the learning exercises through one command:
+
+```powershell
+quantlab --help
+quantlab analyze --help
+quantlab backtest --help
+quantlab compare --help
+quantlab validate --help
+```
+
+For example:
+
+```powershell
+quantlab analyze --symbols 000001.XSHE 000002.XSHE 000004.XSHE
+quantlab backtest --symbol 000001.XSHE
+quantlab compare --symbol 000001.XSHE
+quantlab validate --symbol 000001.XSHE
+```
+
+Equivalent direct invocation, useful before editable installation:
+
+```powershell
+python main.py analyze --symbols 000001.XSHE 000002.XSHE 000004.XSHE
+python main.py validate --symbol 000001.XSHE
+```
+
+Each command accepts the options documented by its corresponding week module.
+Output folders default to `outputs/` or a week-specific subfolder under it.
+See [WEEK_08_SUMMARY.md](WEEK_08_SUMMARY.md) for the project layout, workflow,
+validation checklist, and known limitations.
+
+## Individual weekly exercises
+
+To keep earlier lessons accessible, the modules can also be run directly with
+`PYTHONPATH=src`:
 
 ```powershell
 $env:PYTHONPATH = "src"
+python -m quantlab.analysis
 ```
 
 ## Run the exercise
@@ -69,6 +119,30 @@ It writes daily account ledger, order attempts, completed trades, and metrics
 to `outputs/week4_5_*.csv`. See
 [WEEK_04_05_SUMMARY.md](WEEK_04_05_SUMMARY.md) for sizing, cost assumptions,
 execution rules, limitations, and CLI examples.
+
+Week 6 compares buy-and-hold, 20/50-day SMA crossover, and MACD crossover
+strategies with the same account, execution, and cost rules:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m quantlab.week6_demo
+```
+
+The unified comparison report and per-strategy daily/order/trade details are
+written under `outputs/week6/`. See
+[WEEK_06_SUMMARY.md](WEEK_06_SUMMARY.md) for metric definitions and exercises.
+
+Week 7 performs chronological training/holdout validation, a training-only SMA
+parameter grid, transaction-cost sensitivity, and rolling walk-forward tests:
+
+```powershell
+$env:PYTHONPATH = "src"
+python -m quantlab.week7_demo
+```
+
+Reports are written under `outputs/week7/`. Parameter selection uses only the
+training data; see [WEEK_07_SUMMARY.md](WEEK_07_SUMMARY.md) for interpretation,
+CLI options, limitations, and leakage/bias exercises.
 
 To select 3–5 stocks and a date range:
 

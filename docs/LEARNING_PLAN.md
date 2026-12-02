@@ -120,6 +120,14 @@
 - 超额收益
 - 换手率
 
+### 阶段产出
+
+- [phase1_research_backtest/src/quantlab/strategies.py](../phase1_research_backtest/src/quantlab/strategies.py)
+- [phase1_research_backtest/src/quantlab/strategy_report.py](../phase1_research_backtest/src/quantlab/strategy_report.py)
+- [phase1_research_backtest/src/quantlab/week6_demo.py](../phase1_research_backtest/src/quantlab/week6_demo.py)
+- [phase1_research_backtest/tests/test_strategies.py](../phase1_research_backtest/tests/test_strategies.py)
+- [phase1_research_backtest/WEEK_06_SUMMARY.md](../phase1_research_backtest/WEEK_06_SUMMARY.md)
+
 ## 第 7 周：参数优化与防偏差
 
 重点防止：
@@ -137,6 +145,13 @@
 - 搜索均线周期和交易成本
 - 做参数敏感性测试
 - 尝试滚动回测或 walk-forward 验证
+
+### 阶段产出
+
+- [phase1_research_backtest/src/quantlab/validation.py](../phase1_research_backtest/src/quantlab/validation.py)
+- [phase1_research_backtest/src/quantlab/week7_demo.py](../phase1_research_backtest/src/quantlab/week7_demo.py)
+- [phase1_research_backtest/tests/test_validation.py](../phase1_research_backtest/tests/test_validation.py)
+- [phase1_research_backtest/WEEK_07_SUMMARY.md](../phase1_research_backtest/WEEK_07_SUMMARY.md)
 
 ## 第 8 周：项目化交付
 
@@ -167,6 +182,14 @@ QuantLab/
 - 买入、卖出和手续费
 - 最大回撤
 - 空持仓净值
+
+### 阶段产出
+
+- [phase1_research_backtest/main.py](../phase1_research_backtest/main.py)
+- [phase1_research_backtest/pyproject.toml](../phase1_research_backtest/pyproject.toml)
+- [phase1_research_backtest/src/quantlab/cli.py](../phase1_research_backtest/src/quantlab/cli.py)
+- [phase1_research_backtest/tests/test_cli.py](../phase1_research_backtest/tests/test_cli.py)
+- [phase1_research_backtest/WEEK_08_SUMMARY.md](../phase1_research_backtest/WEEK_08_SUMMARY.md)
 
 ## 第一阶段验收标准
 
