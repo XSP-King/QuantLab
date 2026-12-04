@@ -48,6 +48,18 @@ class OrderManager:
             self._client_ids[request.client_order_id] = order_id
             return order, True
 
+    def restore_order(self, order: Order) -> None:
+        with self._lock:
+            existing = self._orders.get(order.order_id)
+            if existing is not None and existing != order:
+                raise ValueError("stored order conflicts with in-memory order")
+            self._orders[order.order_id] = order
+            self._client_ids[order.request.client_order_id] = order.order_id
+
+    def restore_fill(self, fill: Fill) -> None:
+        with self._lock:
+            self._fills[fill.fill_id] = fill
+
     def get(self, order_id: str) -> Order:
         with self._lock:
             try:

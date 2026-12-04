@@ -25,6 +25,22 @@ class Portfolio:
         self._applied_fills: dict[str, Fill] = {}
         self._lock = RLock()
 
+    @classmethod
+    def restore(cls, snapshot: AccountSnapshot) -> "Portfolio":
+        portfolio = cls(snapshot.cash)
+        portfolio._positions = {
+            symbol: Position(
+                symbol=position.symbol,
+                quantity=position.quantity,
+                average_cost=position.average_cost,
+                last_price=position.last_price,
+            )
+            for symbol, position in snapshot.positions.items()
+        }
+        portfolio._realized_pnl = snapshot.realized_pnl
+        portfolio._total_fees = snapshot.total_fees
+        return portfolio
+
     def mark_to_market(self, prices: Mapping[str, float]) -> AccountSnapshot:
         with self._lock:
             for symbol, price in prices.items():
@@ -48,6 +64,10 @@ class Portfolio:
                 realized_pnl=self._realized_pnl,
                 total_fees=self._total_fees,
             )
+
+    def restore_fill(self, fill: Fill) -> None:
+        with self._lock:
+            self._applied_fills[fill.fill_id] = fill
 
     def validate_fill(self, fill: Fill) -> None:
         with self._lock:

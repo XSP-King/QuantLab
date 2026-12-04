@@ -7,7 +7,11 @@ name = "quantlab-trading-workbench"
 version = "0.1.0"
 description = "In-memory trading-workbench architecture exercises for QuantLab Phase 2"
 requires-python = ">=3.10"
-dependencies = []
+dependencies = [
+  "fastapi>=0.110",
+  "uvicorn>=0.27",
+  "apscheduler>=3.10",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

@@ -1,5 +1,7 @@
 """Phase 2 trading-workbench architecture exercises."""
 
+from trading_workbench.application import PersistentWorkbench
+from trading_workbench.database import StateStore
 from trading_workbench.engine import TradingEngine
 from trading_workbench.models import (
     AccountSnapshot,
@@ -24,4 +26,6 @@ __all__ = [
     "Position",
     "TargetPosition",
     "TradingEngine",
+    "StateStore",
+    "PersistentWorkbench",
 ]

@@ -253,7 +253,9 @@ app/
 - [phase2_trading_workbench/tests/test_workbench.py](../phase2_trading_workbench/tests/test_workbench.py)
 - [phase2_trading_workbench/WEEK_01_02_SUMMARY.md](../phase2_trading_workbench/WEEK_01_02_SUMMARY.md)
 
-## 第 3–4 周：数据库与任务调度
+## 第 3–4 周：数据库与任务调度（已实现）
+
+实现位置：[phase2_trading_workbench/WEEK_03_04_SUMMARY.md](../phase2_trading_workbench/WEEK_03_04_SUMMARY.md)
 
 推荐技术：
 
