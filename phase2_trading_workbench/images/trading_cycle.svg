@@ -1,0 +1,138 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1660" viewBox="0 0 1200 1660" role="img" aria-labelledby="title description">
+  <title id="title">一次交易周期：从行情到成交记账</title>
+  <desc id="description">展示交易引擎取得行情、策略生成目标、风控审核、订单提交，以及成交回报后更新账户和订单状态的顺序。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#526985"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#15936a"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif; fill: #172033; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #526179; }
+      .step { font-size: 13px; font-weight: 700; letter-spacing: 1px; fill: #526179; }
+      .box-title { font-size: 20px; font-weight: 700; }
+      .box-desc { font-size: 15px; fill: #526179; }
+      .note-title { font-size: 17px; font-weight: 700; }
+      .note-text { font-size: 15px; fill: #40506a; }
+      .edge-label { font-size: 14px; fill: #526179; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="1660" fill="#f7f9fc"/>
+  <text x="60" y="58" class="title">一次交易周期｜从行情到成交记账</text>
+  <text x="60" y="88" class="subtitle">上半段：决定并提交订单；下半段：收到成交事实后才更新账户。</text>
+
+  <!-- Main flow connectors -->
+  <path d="M600 165 L600 195" stroke="#526985" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M600 285 L600 315" stroke="#526985" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M600 405 L600 435" stroke="#526985" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M600 525 L600 555" stroke="#526985" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M600 645 L600 675" stroke="#526985" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M600 765 L600 795" stroke="#526985" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M600 885 L600 920" stroke="#526985" stroke-width="3" marker-end="url(#arrow)"/>
+  <path d="M600 1005 L600 1035" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <path d="M600 1125 L600 1155" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <path d="M600 1245 L600 1275" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <path d="M600 1365 L600 1395" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <path d="M600 1485 L600 1515" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+
+  <!-- Risk rejection branch -->
+  <path d="M800 720 L930 720" stroke="#d97706" stroke-width="3" marker-end="url(#arrow)"/>
+  <text x="836" y="705" class="edge-label">拒绝</text>
+  <path d="M1050 770 L1050 900 L800 900" fill="none" stroke="#d97706" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#arrow)"/>
+  <text x="896" y="886" class="edge-label">返回调用方，不进入 Broker</text>
+
+  <!-- Stage divider -->
+  <path d="M70 965 L1130 965" stroke="#a8b5c8" stroke-width="2" stroke-dasharray="6 8"/>
+  <rect x="430" y="947" width="340" height="36" rx="18" fill="#f7f9fc"/>
+  <text x="600" y="971" text-anchor="middle" class="step">成交回报到达后，账户才变化</text>
+
+  <!-- Flow steps -->
+  <g>
+    <rect x="400" y="105" width="400" height="60" rx="16" fill="#eaf2ff" stroke="#6b9af5" stroke-width="2"/>
+    <text x="425" y="130" class="step">01｜调用方</text>
+    <text x="425" y="153" class="box-title">发起 run_cycle(strategy_id, symbols)</text>
+  </g>
+  <g>
+    <rect x="400" y="195" width="400" height="90" rx="16" fill="#eaf2ff" stroke="#6b9af5" stroke-width="2"/>
+    <text x="425" y="220" class="step">02｜MARKET DATA</text>
+    <text x="425" y="247" class="box-title">取得最新行情 MarketBar</text>
+    <text x="425" y="271" class="box-desc">缺行情就报错；不猜价格、不生成默认行情</text>
+  </g>
+  <g>
+    <rect x="400" y="315" width="400" height="90" rx="16" fill="#e9f8f1" stroke="#55b88b" stroke-width="2"/>
+    <text x="425" y="340" class="step">03｜PORTFOLIO</text>
+    <text x="425" y="367" class="box-title">按最新价格盯市，提供只读快照</text>
+    <text x="425" y="391" class="box-desc">净值 = 现金 + 持仓市值</text>
+  </g>
+  <g>
+    <rect x="400" y="435" width="400" height="90" rx="16" fill="#e9f8f1" stroke="#55b88b" stroke-width="2"/>
+    <text x="425" y="460" class="step">04｜STRATEGY</text>
+    <text x="425" y="487" class="box-title">根据行情与快照生成目标股数</text>
+    <text x="425" y="511" class="box-desc">只说想持有多少股；不改账户、不下单</text>
+  </g>
+  <g>
+    <rect x="400" y="555" width="400" height="90" rx="16" fill="#edf2f8" stroke="#9aa9bd" stroke-width="2"/>
+    <text x="425" y="580" class="step">05｜TRADING ENGINE</text>
+    <text x="425" y="607" class="box-title">目标股数 − 当前股数 = 买卖差额</text>
+    <text x="425" y="631" class="box-desc">差额为 0：不下单；大于 0：买入；小于 0：卖出</text>
+  </g>
+  <g>
+    <rect x="400" y="675" width="400" height="90" rx="16" fill="#fff4e5" stroke="#e9a23b" stroke-width="2"/>
+    <text x="425" y="700" class="step">06｜RISK + ORDER MANAGER</text>
+    <text x="425" y="727" class="box-title">检查幂等键，再检查风险规则</text>
+    <text x="425" y="751" class="box-desc">黑名单、停牌、单笔金额、现金、持仓、权重</text>
+  </g>
+  <g>
+    <rect x="930" y="675" width="240" height="95" rx="16" fill="#fff1f0" stroke="#e58a83" stroke-width="2"/>
+    <text x="1050" y="710" text-anchor="middle" class="box-title" fill="#9f3028">拒绝请求</text>
+    <text x="1050" y="738" text-anchor="middle" class="box-desc">保留原因</text>
+    <text x="1050" y="759" text-anchor="middle" class="box-desc">本周不持久化</text>
+  </g>
+  <g>
+    <rect x="400" y="795" width="400" height="90" rx="16" fill="#edf2f8" stroke="#9aa9bd" stroke-width="2"/>
+    <text x="425" y="820" class="step">07｜ORDER MANAGER + BROKER</text>
+    <text x="425" y="847" class="box-title">创建 NEW 订单并提交</text>
+    <text x="425" y="871" class="box-desc">Broker 返回回执 → 状态变成 SUBMITTED</text>
+  </g>
+  <g>
+    <rect x="400" y="920" width="400" height="85" rx="16" fill="#fff7e8" stroke="#e9a23b" stroke-width="2"/>
+    <text x="425" y="947" class="step">重要分界</text>
+    <text x="425" y="974" class="box-title">“已提交”不等于“已成交”</text>
+    <text x="425" y="996" class="box-desc">收到回执时，现金和持仓都还没有变化</text>
+  </g>
+  <g>
+    <rect x="400" y="1035" width="400" height="90" rx="16" fill="#e9f8f1" stroke="#55b88b" stroke-width="2"/>
+    <text x="425" y="1060" class="step">08｜成交回报</text>
+    <text x="425" y="1087" class="box-title">调用 process_fill() 或 sync_fills()</text>
+    <text x="425" y="1111" class="box-desc">Broker 的 Fill 是已经发生的成交事实</text>
+  </g>
+  <g>
+    <rect x="400" y="1155" width="400" height="90" rx="16" fill="#e9f8f1" stroke="#55b88b" stroke-width="2"/>
+    <text x="425" y="1180" class="step">09｜校验</text>
+    <text x="425" y="1207" class="box-title">检查订单、成交 ID、股数、现金与持仓</text>
+    <text x="425" y="1231" class="box-desc">重复成交不重复记账；超卖或负现金被拒绝</text>
+  </g>
+  <g>
+    <rect x="400" y="1275" width="400" height="90" rx="16" fill="#e9f8f1" stroke="#55b88b" stroke-width="2"/>
+    <text x="425" y="1300" class="step">10｜PORTFOLIO</text>
+    <text x="425" y="1327" class="box-title">按成交金额和费用更新现金、持仓</text>
+    <text x="425" y="1351" class="box-desc">更新均价、已实现盈亏、累计费用和净值</text>
+  </g>
+  <g>
+    <rect x="400" y="1395" width="400" height="90" rx="16" fill="#eaf2ff" stroke="#6b9af5" stroke-width="2"/>
+    <text x="425" y="1420" class="step">11｜ORDER MANAGER</text>
+    <text x="425" y="1447" class="box-title">累计成交并更新订单状态</text>
+    <text x="425" y="1471" class="box-desc">未完成：PARTIALLY_FILLED；完成：FILLED</text>
+  </g>
+  <g>
+    <rect x="400" y="1515" width="400" height="85" rx="16" fill="#344563"/>
+    <text x="600" y="1550" text-anchor="middle" class="step" fill="#dbe6f5">周期完成</text>
+    <text x="600" y="1580" text-anchor="middle" font-size="20" font-weight="700" fill="#fff">订单状态与账户成交事实一致</text>
+  </g>
+
+  <text x="60" y="1635" class="subtitle">注：当前没有自动调度器或自动撮合器；Demo 由调用方显式注入一条虚构 Fill。</text>
+</svg>

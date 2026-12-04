@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="900" viewBox="0 0 1440 900" role="img" aria-labelledby="title description">
+  <title id="title">QuantLab 交易工作台模块架构图</title>
+  <desc id="description">展示行情、策略、交易引擎、风控、订单管理、Broker 适配器和账户组合之间的数据与调用关系。</desc>
+  <defs>
+    <marker id="arrow-blue" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrow-green" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#15936a"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#d97706"/>
+    </marker>
+    <marker id="arrow-gray" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto">
+      <path d="M1,1 L11,6 L1,11 Z" fill="#64748b"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", "Segoe UI", sans-serif; fill: #172033; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #526179; }
+      .node-title { font-size: 21px; font-weight: 700; }
+      .node-sub { font-size: 15px; fill: #526179; }
+      .tag { font-size: 13px; font-weight: 600; }
+      .edge-label { font-size: 14px; font-weight: 600; paint-order: stroke; stroke: #fff; stroke-width: 6px; stroke-linejoin: round; }
+      .legend { font-size: 14px; fill: #40506a; }
+    </style>
+  </defs>
+
+  <rect width="1440" height="900" fill="#f7f9fc"/>
+  <text x="54" y="58" class="title">QuantLab 交易工作台｜模块架构</text>
+  <text x="54" y="88" class="subtitle">箭头表示模块调用或数据传递；所有模块使用 models.py 中定义的共享数据对象。</text>
+
+  <!-- Connectors are drawn before nodes so that the boxes remain crisp. -->
+  <path d="M300 190 C355 190 365 300 430 300" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <text x="330" y="226" class="edge-label">MarketBar 行情</text>
+
+  <path d="M300 420 C350 420 375 350 430 350" fill="none" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="315" y="398" class="edge-label">TargetPosition 目标股数</text>
+  <path d="M430 385 C365 455 350 475 300 475" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#arrow-gray)"/>
+  <text x="310" y="458" class="edge-label">AccountSnapshot 只读快照</text>
+
+  <path d="M670 270 C715 225 735 185 790 185" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#arrow-orange)"/>
+  <text x="685" y="214" class="edge-label">OrderRequest 待审核</text>
+  <path d="M790 225 C742 260 715 290 670 310" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#arrow-gray)"/>
+  <text x="690" y="276" class="edge-label">允许 / 拒绝原因</text>
+
+  <path d="M670 335 L790 335" fill="none" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-blue)"/>
+  <text x="685" y="322" class="edge-label">创建 / 更新订单</text>
+  <path d="M790 365 C740 395 720 410 670 410" fill="none" stroke="#64748b" stroke-width="2.5" stroke-dasharray="8 7" marker-end="url(#arrow-gray)"/>
+  <text x="690" y="402" class="edge-label">订单状态</text>
+
+  <path d="M670 390 C730 440 740 525 790 545" fill="none" stroke="#d97706" stroke-width="3" marker-end="url(#arrow-orange)"/>
+  <text x="685" y="465" class="edge-label">提交 / 撤单 / 查询成交</text>
+  <path d="M790 585 C735 585 720 445 670 430" fill="none" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="685" y="510" class="edge-label">回执 / Fill 成交回报</text>
+
+  <path d="M550 455 L550 585" fill="none" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+  <text x="565" y="525" class="edge-label">校验通过的 Fill</text>
+  <path d="M630 455 C660 500 660 545 630 585" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrow-blue)"/>
+  <text x="660" y="555" class="edge-label">最新价格盯市</text>
+
+  <!-- Modules -->
+  <g>
+    <rect x="60" y="145" width="240" height="105" rx="18" fill="#eaf2ff" stroke="#6b9af5" stroke-width="2"/>
+    <text x="180" y="183" text-anchor="middle" class="node-title">MarketData</text>
+    <text x="180" y="211" text-anchor="middle" class="node-sub">行情来源｜提供 MarketBar</text>
+    <text x="180" y="235" text-anchor="middle" class="tag" fill="#1d4ed8">不生成交易决策</text>
+  </g>
+  <g>
+    <rect x="60" y="385" width="240" height="120" rx="18" fill="#e9f8f1" stroke="#55b88b" stroke-width="2"/>
+    <text x="180" y="425" text-anchor="middle" class="node-title">Strategy</text>
+    <text x="180" y="453" text-anchor="middle" class="node-sub">行情 + 账户快照</text>
+    <text x="180" y="480" text-anchor="middle" class="tag" fill="#08734f">只输出目标股数，不下单</text>
+  </g>
+  <g>
+    <rect x="430" y="245" width="240" height="210" rx="22" fill="#fff" stroke="#344563" stroke-width="3"/>
+    <rect x="430" y="245" width="240" height="48" rx="20" fill="#344563"/>
+    <path d="M430 273 L670 273 L670 293 L430 293 Z" fill="#344563"/>
+    <text x="550" y="278" text-anchor="middle" font-size="21" font-weight="700" fill="#fff">TradingEngine</text>
+    <text x="550" y="326" text-anchor="middle" class="node-sub">流程协调中心</text>
+    <text x="550" y="356" text-anchor="middle" class="node-sub">目标股数 − 当前股数</text>
+    <text x="550" y="382" text-anchor="middle" class="node-sub">= 买卖数量</text>
+    <text x="550" y="420" text-anchor="middle" class="tag" fill="#344563">不替代各模块职责</text>
+  </g>
+  <g>
+    <rect x="790" y="135" width="270" height="100" rx="18" fill="#fff4e5" stroke="#e9a23b" stroke-width="2"/>
+    <text x="925" y="174" text-anchor="middle" class="node-title">RiskManager</text>
+    <text x="925" y="204" text-anchor="middle" class="node-sub">审核订单｜允许或给出拒绝原因</text>
+  </g>
+  <g>
+    <rect x="790" y="290" width="270" height="110" rx="18" fill="#edf2f8" stroke="#9aa9bd" stroke-width="2"/>
+    <text x="925" y="330" text-anchor="middle" class="node-title">OrderManager</text>
+    <text x="925" y="358" text-anchor="middle" class="node-sub">订单状态｜client_order_id 幂等</text>
+    <text x="925" y="382" text-anchor="middle" class="node-sub">NEW → SUBMITTED → 成交 / 撤单</text>
+  </g>
+  <g>
+    <rect x="790" y="500" width="270" height="110" rx="18" fill="#fff4e5" stroke="#e9a23b" stroke-width="2"/>
+    <text x="925" y="540" text-anchor="middle" class="node-title">BrokerAdapter</text>
+    <text x="925" y="568" text-anchor="middle" class="node-sub">隔离外部交易接口差异</text>
+    <text x="925" y="592" text-anchor="middle" class="tag" fill="#9a5b00">当前仅记录委托，不自动成交</text>
+  </g>
+  <g>
+    <rect x="430" y="585" width="240" height="110" rx="18" fill="#e9f8f1" stroke="#55b88b" stroke-width="2"/>
+    <text x="550" y="625" text-anchor="middle" class="node-title">Portfolio</text>
+    <text x="550" y="653" text-anchor="middle" class="node-sub">现金｜持仓｜盈亏｜账户净值</text>
+    <text x="550" y="678" text-anchor="middle" class="tag" fill="#08734f">只依据成交记账</text>
+  </g>
+
+  <!-- Shared model contract -->
+  <rect x="60" y="755" width="1000" height="70" rx="16" fill="#f0edff" stroke="#9a86e8" stroke-width="2"/>
+  <text x="88" y="785" class="node-title" font-size="18">models.py｜共享数据对象</text>
+  <text x="88" y="810" class="node-sub">MarketBar · TargetPosition · OrderRequest · Order · Fill · AccountSnapshot</text>
+  <path d="M180 755 L180 530" fill="none" stroke="#8b7acb" stroke-width="2" stroke-dasharray="4 7"/>
+  <path d="M550 755 L550 700" fill="none" stroke="#8b7acb" stroke-width="2" stroke-dasharray="4 7"/>
+  <path d="M925 755 L925 615" fill="none" stroke="#8b7acb" stroke-width="2" stroke-dasharray="4 7"/>
+
+  <g transform="translate(1110 748)">
+    <text x="0" y="0" class="legend" font-weight="700">箭头图例</text>
+    <path d="M0 25 L55 25" stroke="#2563eb" stroke-width="3" marker-end="url(#arrow-blue)"/>
+    <text x="68" y="30" class="legend">调用 / 请求</text>
+    <path d="M0 54 L55 54" stroke="#15936a" stroke-width="3" marker-end="url(#arrow-green)"/>
+    <text x="68" y="59" class="legend">数据 / 成交结果</text>
+    <path d="M0 83 L55 83" stroke="#64748b" stroke-width="2.5" stroke-dasharray="7 6" marker-end="url(#arrow-gray)"/>
+    <text x="68" y="88" class="legend">返回 / 状态</text>
+  </g>
+</svg>

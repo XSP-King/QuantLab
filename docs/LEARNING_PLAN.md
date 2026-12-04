@@ -242,6 +242,17 @@ app/
 
 策略只负责决策，不直接修改资金、持仓或券商账户。
 
+### 阶段产出
+
+- [phase2_trading_workbench/src/trading_workbench/models.py](../phase2_trading_workbench/src/trading_workbench/models.py)
+- [phase2_trading_workbench/src/trading_workbench/interfaces.py](../phase2_trading_workbench/src/trading_workbench/interfaces.py)
+- [phase2_trading_workbench/src/trading_workbench/engine.py](../phase2_trading_workbench/src/trading_workbench/engine.py)
+- [phase2_trading_workbench/src/trading_workbench/portfolio.py](../phase2_trading_workbench/src/trading_workbench/portfolio.py)
+- [phase2_trading_workbench/src/trading_workbench/orders.py](../phase2_trading_workbench/src/trading_workbench/orders.py)
+- [phase2_trading_workbench/src/trading_workbench/risk.py](../phase2_trading_workbench/src/trading_workbench/risk.py)
+- [phase2_trading_workbench/tests/test_workbench.py](../phase2_trading_workbench/tests/test_workbench.py)
+- [phase2_trading_workbench/WEEK_01_02_SUMMARY.md](../phase2_trading_workbench/WEEK_01_02_SUMMARY.md)
+
 ## 第 3–4 周：数据库与任务调度
 
 推荐技术：
