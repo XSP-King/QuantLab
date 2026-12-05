@@ -1,0 +1,30 @@
+services:
+  api:
+    build: .
+    command: ["python", "-m", "trading_workbench.persistent_demo", "--serve"]
+    environment:
+      QUANTLAB_API_KEY: ${QUANTLAB_API_KEY:?Set QUANTLAB_API_KEY in your environment}
+      QUANTLAB_API_HOST: 0.0.0.0
+      QUANTLAB_API_PORT: 8000
+      QUANTLAB_DATABASE: /data/quantlab_phase2.db
+      QUANTLAB_LOG_PATH: /data/logs/quantlab.log
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - quantlab_data:/data
+    restart: unless-stopped
+
+  dashboard:
+    build: .
+    command: ["streamlit", "run", "src/trading_workbench/dashboard.py", "--server.address=0.0.0.0", "--server.port=8501"]
+    environment:
+      QUANTLAB_API_URL: http://api:8000
+      QUANTLAB_API_KEY: ${QUANTLAB_API_KEY:?Set QUANTLAB_API_KEY in your environment}
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:8501:8501"
+    restart: unless-stopped
+
+volumes:
+  quantlab_data:

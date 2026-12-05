@@ -82,7 +82,8 @@ class StateStore:
                     client_order_id TEXT NOT NULL UNIQUE,
                     payload TEXT NOT NULL,
                     status TEXT NOT NULL,
-                    updated_at TEXT NOT NULL
+                    updated_at TEXT NOT NULL,
+                    version INTEGER NOT NULL DEFAULT 0
                 );
 
                 CREATE TABLE IF NOT EXISTS fills (
@@ -118,6 +119,16 @@ class StateStore:
                     payload TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS strategy_runner_states (
+                    strategy_id TEXT PRIMARY KEY,
+                    status TEXT NOT NULL,
+                    parameters TEXT NOT NULL,
+                    symbols TEXT NOT NULL,
+                    last_run_at TEXT,
+                    last_signal TEXT,
+                    updated_at TEXT NOT NULL
+                );
+
                 CREATE TABLE IF NOT EXISTS audit_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
                     timestamp TEXT NOT NULL,
@@ -126,12 +137,32 @@ class StateStore:
                     payload TEXT NOT NULL
                 );
 
+                CREATE TABLE IF NOT EXISTS strategy_state (
+                    strategy_id TEXT PRIMARY KEY,
+                    status TEXT NOT NULL,
+                    parameters TEXT NOT NULL,
+                    symbols TEXT NOT NULL,
+                    frequency TEXT NOT NULL,
+                    last_processed_date TEXT,
+                    last_run_at TEXT,
+                    last_signals TEXT NOT NULL,
+                    error TEXT,
+                    updated_at TEXT NOT NULL
+                );
+
                 CREATE INDEX IF NOT EXISTS idx_market_bars_symbol_timestamp
                     ON market_bars(symbol, timestamp);
                 CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);
                 CREATE INDEX IF NOT EXISTS idx_fills_order ON fills(order_id);
                 """
             )
+            order_columns = {
+                row["name"] for row in connection.execute("PRAGMA table_info(orders)")
+            }
+            if "version" not in order_columns:
+                connection.execute(
+                    "ALTER TABLE orders ADD COLUMN version INTEGER NOT NULL DEFAULT 0"
+                )
 
     def upsert_market_bar(self, bar: MarketBar) -> bool:
         payload = {
@@ -211,17 +242,46 @@ class StateStore:
                 "limit_price": order.request.limit_price,
             },
         }
+        serialized = json.dumps(payload, ensure_ascii=False, sort_keys=True)
         with self.connect() as connection:
-            connection.execute(
-                "INSERT INTO orders "
-                "(order_id,client_order_id,payload,status,updated_at) "
-                "VALUES (?,?,?,?,?) "
-                "ON CONFLICT(order_id) DO UPDATE SET "
-                "payload=excluded.payload,status=excluded.status,updated_at=excluded.updated_at",
-                (order.order_id, order.request.client_order_id,
-                 json.dumps(payload, ensure_ascii=False), order.status.value,
-                 _datetime(order.updated_at)),
+            connection.execute("BEGIN IMMEDIATE")
+            existing = connection.execute(
+                "SELECT client_order_id,payload,updated_at,version FROM orders WHERE order_id=?",
+                (order.order_id,),
+            ).fetchone()
+            if existing is None:
+                connection.execute(
+                    "INSERT INTO orders "
+                    "(order_id,client_order_id,payload,status,updated_at,version) "
+                    "VALUES (?,?,?,?,?,0)",
+                    (order.order_id, order.request.client_order_id, serialized,
+                     order.status.value, _datetime(order.updated_at)),
+                )
+                return
+            if existing["client_order_id"] != order.request.client_order_id:
+                raise ValueError("order_id conflicts with a different client_order_id")
+            if existing["payload"] == serialized:
+                return
+            updated_at = _datetime(order.updated_at)
+            previous_payload = json.loads(existing["payload"])
+            status_rank = {
+                "new": 0, "submitted": 1, "partially_filled": 2,
+                "filled": 3, "cancelled": 3, "rejected": 3,
+            }
+            state_advanced = (
+                status_rank[order.status.value] > status_rank[previous_payload["status"]]
+                or order.filled_quantity > previous_payload["filled_quantity"]
             )
+            if not state_advanced and existing["updated_at"] > updated_at:
+                raise ValueError("stale order update rejected by optimistic version check")
+            result = connection.execute(
+                "UPDATE orders SET payload=?,status=?,updated_at=?,version=version+1 "
+                "WHERE order_id=? AND version=?",
+                (serialized, order.status.value, updated_at,
+                 order.order_id, existing["version"]),
+            )
+            if result.rowcount != 1:
+                raise ValueError("concurrent order update detected; reload before retrying")
 
     def load_orders(self) -> tuple[Order, ...]:
         with self.connect() as connection:
@@ -335,6 +395,46 @@ class StateStore:
                  json.dumps(payload, ensure_ascii=False, default=str)),
             )
 
+    def save_runner_state(
+        self,
+        strategy_id: str,
+        status: str,
+        parameters: Mapping[str, object],
+        symbols: Sequence[str],
+        last_run_at: datetime | None = None,
+        last_signal: Mapping[str, object] | None = None,
+    ) -> None:
+        with self.connect() as connection:
+            connection.execute(
+                "INSERT INTO strategy_runner_states "
+                "(strategy_id,status,parameters,symbols,last_run_at,last_signal,updated_at) "
+                "VALUES (?,?,?,?,?,?,?) "
+                "ON CONFLICT(strategy_id) DO UPDATE SET "
+                "status=excluded.status,parameters=excluded.parameters,symbols=excluded.symbols,"
+                "last_run_at=excluded.last_run_at,last_signal=excluded.last_signal,"
+                "updated_at=excluded.updated_at",
+                (strategy_id, status, json.dumps(parameters, ensure_ascii=False, default=str),
+                 json.dumps(list(symbols), ensure_ascii=False),
+                 _datetime(last_run_at) if last_run_at else None,
+                 json.dumps(last_signal or {}, ensure_ascii=False, default=str),
+                 _datetime(datetime.now())),
+            )
+
+    def load_runner_state(self, strategy_id: str) -> dict[str, object] | None:
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM strategy_runner_states WHERE strategy_id=?", (strategy_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "strategy_id": row["strategy_id"], "status": row["status"],
+            "parameters": json.loads(row["parameters"]), "symbols": json.loads(row["symbols"]),
+            "last_run_at": row["last_run_at"],
+            "last_signal": json.loads(row["last_signal"] or "{}"),
+        }
+
+
     def audit(self, event_type: str, message: str, payload: Mapping[str, object] | None = None) -> None:
         with self.connect() as connection:
             connection.execute(
@@ -377,6 +477,124 @@ class StateStore:
             }
             for row in rows
         )
+
+    def list_fills(self, limit: int = 100) -> tuple[Fill, ...]:
+        if limit <= 0:
+            raise ValueError("limit must be positive")
+        with self.connect() as connection:
+            rows = connection.execute(
+                "SELECT payload FROM fills ORDER BY timestamp DESC LIMIT ?", (limit,)
+            ).fetchall()
+        return tuple(_fill_from_payload(json.loads(row["payload"])) for row in rows)
+
+    def list_strategy_runs(
+        self,
+        strategy_id: str | None = None,
+        limit: int = 100,
+    ) -> tuple[dict[str, object], ...]:
+        if limit <= 0:
+            raise ValueError("limit must be positive")
+        with self.connect() as connection:
+            if strategy_id:
+                rows = connection.execute(
+                    "SELECT * FROM strategy_runs WHERE strategy_id=? ORDER BY id DESC LIMIT ?",
+                    (strategy_id, limit),
+                ).fetchall()
+            else:
+                rows = connection.execute(
+                    "SELECT * FROM strategy_runs ORDER BY id DESC LIMIT ?", (limit,)
+                ).fetchall()
+        result = []
+        for row in rows:
+            item = dict(row)
+            item["detail"] = json.loads(item["detail"])
+            result.append(item)
+        return tuple(result)
+
+    def list_account_snapshots(self, limit: int = 100) -> tuple[dict[str, object], ...]:
+        if limit <= 0:
+            raise ValueError("limit must be positive")
+        with self.connect() as connection:
+            rows = connection.execute(
+                "SELECT timestamp,payload FROM account_snapshots ORDER BY id DESC LIMIT ?",
+                (limit,),
+            ).fetchall()
+        result = []
+        for row in rows:
+            payload = json.loads(row["payload"])
+            result.append({"timestamp": row["timestamp"], **payload})
+        return tuple(reversed(result))
+
+    def market_data_status(self) -> dict[str, object]:
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT COUNT(*) AS bars,COUNT(DISTINCT symbol) AS symbols,MAX(timestamp) AS latest "
+                "FROM market_bars"
+            ).fetchone()
+        return {"bars": row["bars"], "symbols": row["symbols"], "latest_timestamp": row["latest"]}
+
+    def backup(self, destination: str | Path) -> Path:
+        target = Path(destination).resolve()
+        if target == Path(self.database_path).resolve():
+            raise ValueError("backup destination must differ from the live database")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        temporary = target.with_name(target.name + ".tmp")
+        source = sqlite3.connect(self.database_path, timeout=30)
+        destination_connection = sqlite3.connect(str(temporary))
+        try:
+            source.backup(destination_connection)
+            destination_connection.commit()
+        finally:
+            destination_connection.close()
+            source.close()
+        temporary.replace(target)
+        return target
+
+    def save_strategy_state(
+        self,
+        strategy_id: str,
+        status: str,
+        parameters: Mapping[str, object],
+        symbols: Sequence[str],
+        frequency: str,
+        last_processed_date: str | None = None,
+        last_run_at: datetime | None = None,
+        last_signals: Mapping[str, object] | None = None,
+        error: str | None = None,
+    ) -> None:
+        with self.connect() as connection:
+            connection.execute(
+                "INSERT INTO strategy_state "
+                "(strategy_id,status,parameters,symbols,frequency,last_processed_date,last_run_at,last_signals,error,updated_at) "
+                "VALUES (?,?,?,?,?,?,?,?,?,?) "
+                "ON CONFLICT(strategy_id) DO UPDATE SET "
+                "status=excluded.status,parameters=excluded.parameters,symbols=excluded.symbols,"
+                "frequency=excluded.frequency,last_processed_date=excluded.last_processed_date,"
+                "last_run_at=excluded.last_run_at,last_signals=excluded.last_signals,error=excluded.error,"
+                "updated_at=excluded.updated_at",
+                (strategy_id, status, json.dumps(parameters, ensure_ascii=False, default=str),
+                 json.dumps(list(symbols), ensure_ascii=False), frequency,
+                 last_processed_date,
+                 _datetime(last_run_at) if last_run_at is not None else None,
+                 json.dumps(last_signals or {}, ensure_ascii=False, default=str), error,
+                 _datetime(datetime.now()),),
+            )
+
+    def load_strategy_state(self, strategy_id: str) -> dict[str, object] | None:
+        with self.connect() as connection:
+            row = connection.execute(
+                "SELECT * FROM strategy_state WHERE strategy_id=?", (strategy_id,)
+            ).fetchone()
+        if row is None:
+            return None
+        return {
+            "strategy_id": row["strategy_id"], "status": row["status"],
+            "parameters": json.loads(row["parameters"]), "symbols": json.loads(row["symbols"]),
+            "frequency": row["frequency"], "last_processed_date": row["last_processed_date"],
+            "last_run_at": row["last_run_at"], "last_signals": json.loads(row["last_signals"]),
+            "error": row["error"],
+        }
+
 
     def list_risk_events(self, limit: int = 100) -> tuple[dict[str, object], ...]:
         with self.connect() as connection:

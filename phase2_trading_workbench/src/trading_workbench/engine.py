@@ -180,6 +180,9 @@ class TradingEngine:
 
     def _submit_new_order(self, order: Order) -> Order:
         acknowledgement = self.broker.submit_order(order.request)
+        bind_local_order = getattr(self.broker, "bind_local_order", None)
+        if bind_local_order is not None:
+            bind_local_order(acknowledgement.broker_order_id, order.order_id)
         return self.order_manager.mark_submitted(
             order.order_id,
             acknowledgement.broker_order_id,
