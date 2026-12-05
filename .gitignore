@@ -4,3 +4,8 @@ __pycache__/
 .venv/
 phase2_trading_workbench/*.db
 phase2_trading_workbench/logs/
+phase3_portfolio_production/*.db
+phase3_portfolio_production/logs/
+phase3_portfolio_production/reports/
+.coverage
+.coverage.*

@@ -1,0 +1,11 @@
+apiVersion: 1
+
+providers:
+  - name: QuantLab Phase 3
+    orgId: 1
+    folder: QuantLab
+    type: file
+    disableDeletion: true
+    editable: false
+    options:
+      path: /etc/grafana/provisioning/dashboards

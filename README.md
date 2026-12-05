@@ -28,6 +28,11 @@ QuantLab 是一个以学习和研究为目的的量化交易平台项目。
 - 架构与交易流程详解：[ARCHITECTURE_GUIDE.md](phase2_trading_workbench/ARCHITECTURE_GUIDE.md)
 - 当前第二阶段第 1–12 周已完成：内存交易架构、SQLite 持久化、PaperBroker、运行器、风控和监控；详情见阶段二 README。
 
+第三阶段组合研究与生产化练习：[phase3_portfolio_production](phase3_portfolio_production/README.md)
+
+- 第 1–16 周总结：[WEEK_01_16_SUMMARY.md](phase3_portfolio_production/WEEK_01_16_SUMMARY.md)
+- 当前第三阶段已实现组合分析、多因子研究、受约束优化、时间序列机器学习、事件重放、高级回测和运维练习；详情见第三阶段 README。
+
 ## 项目原则
 
 - 回测必须可复现
